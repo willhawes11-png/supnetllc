@@ -9,8 +9,33 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/topojson@3.0.2/dist/topojson.min.js"></script>
+
+  <!-- Project Photo Lightbox Modal -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <button type="button" id="lightboxClose" aria-label="Close photo viewer" class="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 border border-white/30 bg-black/80 text-white hover:bg-white hover:text-black transition-colors flex items-center justify-center z-10">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <button type="button" id="lightboxPrev" aria-label="Previous photo" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 border border-white/30 bg-black/80 text-white hover:bg-white hover:text-black transition-colors flex items-center justify-center z-10">
+      <i data-lucide="chevron-left" class="w-5 h-5"></i>
+    </button>
+    <button type="button" id="lightboxNext" aria-label="Next photo" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 border border-white/30 bg-black/80 text-white hover:bg-white hover:text-black transition-colors flex items-center justify-center z-10">
+      <i data-lucide="chevron-right" class="w-5 h-5"></i>
+    </button>
+    <div class="max-w-5xl w-full flex flex-col items-center">
+      <div class="w-full max-h-[75vh] flex items-center justify-center border border-white/20 bg-[#050505] overflow-hidden">
+        <img id="lightboxImg" src="" alt="" class="max-h-[75vh] w-auto max-w-full object-contain" />
+      </div>
+      <div class="w-full mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left">
+        <div>
+          <span id="lightboxLabel" class="text-[10px] uppercase tracking-[0.2em] text-zinc-400"></span>
+          <h3 id="lightboxTitle" class="text-base sm:text-lg font-semibold text-white"></h3>
+          <p id="lightboxDesc" class="text-xs sm:text-sm text-zinc-400 mt-0.5"></p>
+        </div>
+        <span id="lightboxCounter" class="text-[11px] font-mono text-zinc-500 shrink-0"></span>
+      </div>
+    </div>
+  </div>
+
   <script>
     tailwind.config = {
       theme: {
@@ -125,19 +150,23 @@
         </div>
       </a>
 
-      <nav class="hidden md:flex items-center gap-8 text-xs font-medium tracking-[0.16em] uppercase text-zinc-400">
+      <nav class="hidden md:flex items-center gap-5 lg:gap-7 text-xs font-medium tracking-[0.14em] uppercase text-zinc-400 whitespace-nowrap">
         <a href="#services" class="hover:text-white transition-colors">Services</a>
         <a href="#special-deals" class="text-white font-semibold hover:text-zinc-300 transition-colors inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>Special Deals</a>
         <a href="#capabilities" class="hover:text-white transition-colors">Specs</a>
-        <a href="#coverage" class="hover:text-white transition-colors">Service Area</a>
-        <a href="#process" class="hover:text-white transition-colors">Standards</a>
+        <a href="#projects" class="hover:text-white transition-colors">Projects</a>
         <a href="#quote" class="hover:text-white transition-colors">Contact</a>
+        <a href="https://supnetllc.store" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors inline-flex items-center gap-1 text-white"><span>Store</span><i data-lucide="external-link" class="w-3 h-3"></i></a>
       </nav>
 
       <div class="flex items-center gap-3">
         <a href="tel:+17065518015" class="hidden lg:inline-flex items-center gap-2 text-xs tracking-wider text-zinc-300 hover:text-white transition-colors">
           <i data-lucide="phone" class="w-3.5 h-3.5"></i>
           <span>(706) 551-8015</span>
+        </a>
+        <a href="https://supnetllc.store" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center justify-center gap-1.5 px-4 py-2.5 border border-white/30 bg-black text-white text-[11px] font-semibold uppercase tracking-[0.18em] hover:bg-white hover:text-black transition-colors whitespace-nowrap">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+          <span>Store</span>
         </a>
         <a href="#quote" class="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 bg-white text-black text-[11px] font-semibold uppercase tracking-[0.18em] hover:bg-zinc-200 transition-colors whitespace-nowrap">
           Request Quote
@@ -152,12 +181,14 @@
     <div id="mobileMenu" class="hidden md:hidden bg-black border-b border-white/15 px-6 py-5 space-y-4">
       <a href="#services" class="mobile-nav-link block text-xs uppercase tracking-[0.2em] text-zinc-300 hover:text-white py-1">Services</a>
       <a href="#special-deals" class="mobile-nav-link block text-xs font-semibold uppercase tracking-[0.2em] text-white hover:text-zinc-300 py-1">Special Deals &bull; EOY</a>
+      <a href="https://supnetllc.store" target="_blank" rel="noopener noreferrer" class="mobile-nav-link flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-white hover:text-zinc-300 py-1"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i><span>Visit Store (supnetllc.store)</span></a>
       <a href="#capabilities" class="mobile-nav-link block text-xs uppercase tracking-[0.2em] text-zinc-300 hover:text-white py-1">Technical Specs</a>
-      <a href="#coverage" class="mobile-nav-link block text-xs uppercase tracking-[0.2em] text-zinc-300 hover:text-white py-1">Service Area (200 Mi)</a>
-      <a href="#process" class="mobile-nav-link block text-xs uppercase tracking-[0.2em] text-zinc-300 hover:text-white py-1">Standards &amp; Warranty</a>
+      <a href="#projects" class="mobile-nav-link block text-xs uppercase tracking-[0.2em] text-zinc-300 hover:text-white py-1">Project Showcase</a>
       <a href="#quote" class="mobile-nav-link block text-xs uppercase tracking-[0.2em] text-zinc-300 hover:text-white py-1">Request Quote</a>
       <div class="pt-3 border-t border-white/10 flex flex-col gap-2 text-xs text-zinc-400">
-        <a href="tel:+17065518015" class="flex items-center gap-2 hover:text-white"><i data-lucide="phone" class="w-3.5 h-3.5"></i>(706) 551-8015</a>
+        <a href="tel:+17065518015" class="flex items-center gap-2 hover:text-white tabular-nums"><i data-lucide="phone" class="w-3.5 h-3.5"></i>(706) 551-8015</a>
+        <a href="tel:+17068714146" class="flex items-center gap-2 hover:text-white tabular-nums"><i data-lucide="phone" class="w-3.5 h-3.5"></i>(706) 871-4146</a>
+        <a href="tel:+17065510124" class="flex items-center gap-2 hover:text-white tabular-nums"><i data-lucide="phone" class="w-3.5 h-3.5"></i>(706) 551-0124</a>
         <a href="mailto:sales@supnetllc.com" class="flex items-center gap-2 hover:text-white"><i data-lucide="mail" class="w-3.5 h-3.5"></i>sales@supnetllc.com</a>
       </div>
     </div>
@@ -190,18 +221,27 @@
               Built to Last.
             </h1>
 
-            <p class="max-w-xl text-base sm:text-lg text-zinc-300 leading-relaxed font-light">
-              Clean, dependable low-voltage installation for commercial facilities, warehouses, offices, and institutions across Georgia. Engineered pathways, dressed racks, and sharp camera coverage—backed by a 1-year workmanship warranty.
-            </p>
+            <div class="max-w-2xl space-y-4">
+              <p class="text-base sm:text-lg text-zinc-200 leading-relaxed font-light">
+                Clean, dependable low-voltage installation for commercial facilities, warehouses, offices, schools, and properties across Georgia. Headquartered in <strong class="text-white font-medium">Millen, GA (30442)</strong>, we mobilize anywhere within a <strong class="text-white font-medium">200-mile radius</strong>—including Waynesboro, Swainsboro, Statesboro, Augusta, Vidalia, Dublin, Savannah, Milledgeville, Macon, Athens, Brunswick, Atlanta, Valdosta, and Columbus.
+              </p>
+              <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
+                Every job follows our four-step standard: <strong class="text-zinc-200 font-medium">site walk &amp; clear scope</strong>, <strong class="text-zinc-200 font-medium">clean protected routing</strong>, <strong class="text-zinc-200 font-medium">dressed, tested &amp; labeled terminations</strong>, and a <strong class="text-zinc-200 font-medium">1-year installation-only workmanship warranty</strong>.
+              </p>
+            </div>
 
             <div class="flex flex-col sm:flex-row gap-4 pt-2">
               <a href="#quote" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 bg-white text-black text-xs font-semibold uppercase tracking-[0.2em] hover:bg-zinc-200 transition-colors">
                 <span>Scope Your Project</span>
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
               </a>
-              <a href="#coverage" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 border border-white/30 bg-black/50 text-white text-xs font-semibold uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-colors">
-                <i data-lucide="map-pin" class="w-4 h-4"></i>
-                <span>Check Coverage Map</span>
+              <a href="#special-deals" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 border border-white/30 bg-black/50 text-white text-xs font-semibold uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-colors">
+                <i data-lucide="tag" class="w-4 h-4"></i>
+                <span>Special Deals</span>
+              </a>
+              <a href="https://supnetllc.store" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 border border-white/30 bg-black/50 text-white text-xs font-semibold uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-colors">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                <span>Visit Store</span>
               </a>
             </div>
           </div>
@@ -246,8 +286,12 @@
             <div class="text-sm sm:text-base font-semibold text-white mt-1.5">1-Year Install Warranty</div>
           </div>
           <div class="py-7 px-4 sm:px-6">
-            <div class="text-[10px] uppercase tracking-[0.22em] text-zinc-500">Direct Line</div>
-            <a href="tel:+17065518015" class="block text-sm sm:text-base font-semibold text-white hover:text-zinc-300 transition-colors mt-1.5 tabular-nums">(706) 551-8015</a>
+            <div class="text-[10px] uppercase tracking-[0.22em] text-zinc-500">Direct Lines</div>
+            <div class="mt-1.5 space-y-0.5 text-sm font-semibold text-white tabular-nums">
+              <a href="tel:+17065518015" class="block hover:text-zinc-300 transition-colors">(706) 551-8015</a>
+              <a href="tel:+17068714146" class="block text-xs font-medium text-zinc-300 hover:text-white transition-colors">(706) 871-4146</a>
+              <a href="tel:+17065510124" class="block text-xs font-medium text-zinc-300 hover:text-white transition-colors">(706) 551-0124</a>
+            </div>
           </div>
         </div>
       </div>
@@ -525,117 +569,324 @@
       </div>
     </section>
 
-    <!-- Interactive 200-Mile Georgia Service Area Map -->
-    <section id="coverage" class="py-20 lg:py-28 bg-black">
+
+    <!-- Project Showcase Gallery -->
+    <section id="projects" class="py-20 lg:py-28 bg-[#050505] border-t border-white/15">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div>
-            <div class="text-[11px] uppercase tracking-[0.26em] text-zinc-500 mb-3">03 / Territory</div>
-            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">200 Miles From 30442</h2>
-          </div>
-          <p class="max-w-md text-sm text-zinc-400 leading-relaxed">
-            Headquartered in Millen, Jenkins County, Georgia. We mobilize directly across East, Central, Coastal, and Metro Georgia within a 200-mile straight-line radius of ZIP <span class="text-white font-medium">30442</span>.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <!-- Vector Map Container -->
-          <div class="lg:col-span-7 corner-frame border border-white/15 bg-[#070707] p-4 sm:p-6 flex flex-col">
-            <div class="flex items-center justify-between gap-4 pb-4 mb-4 border-b border-white/10">
-              <div class="flex items-center gap-2.5 text-xs uppercase tracking-[0.18em] text-zinc-300">
-                <span class="w-2 h-2 rounded-full bg-white"></span>
-                <span>Geodesic 200-Mile Coverage Ring</span>
-              </div>
-              <span class="text-[11px] text-zinc-500 tabular-nums">Origin: 32.82°N, 81.97°W</span>
-            </div>
-
-            <div class="relative flex-1 min-h-[360px] sm:min-h-[440px] w-full flex items-center justify-center overflow-hidden" id="mapWrapper">
-              <svg id="georgiaMap" class="w-full h-full" role="img" aria-label="Interactive Georgia service area map showing a 200-mile radius around ZIP 30442 (Millen, GA)"></svg>
-              <div id="mapTooltip" class="map-tooltip opacity-0 absolute z-20 px-3 py-2 bg-black border border-white/40 text-xs text-white shadow-xl">
-                <div class="font-semibold" id="tooltipCity">Millen, GA</div>
-                <div class="text-[11px] text-zinc-400 tabular-nums" id="tooltipDist">0.0 mi from 30442</div>
-              </div>
-              <div id="mapFallback" class="hidden text-center px-6 py-12 text-sm text-zinc-400">
-                Interactive map boundaries could not load right now. Use the city directory on the right to inspect straight-line distances from 30442.
-              </div>
-            </div>
-
-            <div class="pt-4 mt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-zinc-400">
-              <div class="flex items-center gap-5">
-                <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-white inline-block"></span>HQ: 30442 (Millen)</span>
-                <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full border border-white bg-black inline-block"></span>Served City</span>
-                <span class="inline-flex items-center gap-2"><span class="w-4 border-t border-dashed border-white inline-block"></span>200-Mi Radius</span>
-              </div>
-              <span>Straight-line geodesic distance</span>
-            </div>
-          </div>
-
-          <!-- Interactive City Directory & Inspector -->
-          <div class="lg:col-span-5 border border-white/15 bg-carbon p-6 flex flex-col">
-            <div id="selectedCityCard" class="p-5 border border-white/25 bg-black mb-5">
-              <div class="flex items-center justify-between gap-3">
-                <div>
-                  <div class="text-[10px] uppercase tracking-[0.22em] text-zinc-500">Selected Hub</div>
-                  <div id="selCityName" class="text-xl font-bold text-white mt-0.5">Millen, GA (HQ)</div>
-                </div>
-                <div class="text-right">
-                  <div class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">Distance</div>
-                  <div id="selCityDist" class="text-xl font-bold text-white tabular-nums mt-0.5">0.0 mi</div>
-                </div>
-              </div>
-              <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                <span class="inline-flex items-center gap-1.5 text-white"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span id="selCityStatus">Inside 200-Mile Service Area</span></span>
-                <button type="button" id="useSelectedCityBtn" class="text-[11px] uppercase tracking-[0.16em] text-zinc-300 underline underline-offset-4 hover:text-white">
-                  Request Here
-                </button>
-              </div>
-            </div>
-
-            <div class="relative mb-4">
-              <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="citySearch" type="text" placeholder="Filter Georgia cities..." class="w-full bg-black border border-white/20 pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white transition-colors" />
-            </div>
-
-            <div id="cityList" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2 max-h-[310px] overflow-y-auto pr-1">
-              <!-- Populated dynamically -->
-            </div>
-
-            <p class="mt-4 pt-4 border-t border-white/10 text-[11px] text-zinc-500 leading-relaxed">
-              Outside the cities listed? Any commercial or residential low-voltage project in Georgia within 200 miles of 30442 qualifies—send your ZIP code below to confirm dispatch.
+            <div class="text-[11px] uppercase tracking-[0.26em] text-zinc-500 mb-3">03 / Portfolio</div>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">Project Showcase</h2>
+            <p class="max-w-xl text-sm text-zinc-400 leading-relaxed mt-3">
+              Real field installations by Superior Networking LLC &mdash; from commercial IDF patch panel dressing and wireless bridges to rooftop PTZ and exterior perimeter cameras. Click any photo to expand.
             </p>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Execution Standards & 1-Year Warranty -->
-    <section id="process" class="py-20 bg-[#050505] border-y border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mb-12">
-          <div class="text-[11px] uppercase tracking-[0.26em] text-zinc-500 mb-3">04 / Standards</div>
-          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">How We Deliver Every Job</h2>
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter project showcase">
+            <button type="button" data-proj-filter="all" class="proj-filter-btn chip-active px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] border border-white/25 text-zinc-300 transition-colors">All (18)</button>
+            <button type="button" data-proj-filter="surveillance" class="proj-filter-btn px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] border border-white/25 text-zinc-300 hover:border-white transition-colors">Surveillance (10)</button>
+            <button type="button" data-proj-filter="cabling" class="proj-filter-btn px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] border border-white/25 text-zinc-300 hover:border-white transition-colors">Structured Cabling (8)</button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div class="border border-white/15 bg-black p-6 flex flex-col">
-            <span class="text-xs font-mono text-zinc-500 mb-4">01</span>
-            <h3 class="text-lg font-semibold text-white mb-2">Site Walk &amp; Scope</h3>
-            <p class="text-sm text-zinc-400 leading-relaxed">We verify cable paths, mounting surfaces, camera sightlines, and closet space before writing a single line item.</p>
+        <div id="projectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <article data-proj-cat="cabling" data-proj-idx="0" data-proj-src="project-01.jpg" data-proj-title="Rear Patch Panel Dressing" data-proj-label="Structured Cabling" data-proj-desc="Clean bundled Cat6 routing with Velcro lacing across rear patch panel terminations." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Rear Patch Panel Dressing">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-01.jpg" alt="Rear Patch Panel Dressing" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Structured Cabling</span>
+                <span class="text-[10px] font-mono text-zinc-600">01 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Rear Patch Panel Dressing</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Clean bundled Cat6 routing with Velcro lacing across rear patch panel terminations.</p>
+            </div>
+          </article>
+          <article data-proj-cat="cabling" data-proj-idx="1" data-proj-src="project-02.jpg" data-proj-title="Overhead Ladder Rack &amp; IDF" data-proj-label="Structured Cabling" data-proj-desc="Organized horizontal cable tray dressing dropping neatly into the network rack." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Overhead Ladder Rack &amp; IDF">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-02.jpg" alt="Overhead Ladder Rack &amp; IDF" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Structured Cabling</span>
+                <span class="text-[10px] font-mono text-zinc-600">02 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Overhead Ladder Rack &amp; IDF</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Organized horizontal cable tray dressing dropping neatly into the network rack.</p>
+            </div>
+          </article>
+          <article data-proj-cat="cabling" data-proj-idx="2" data-proj-src="project-03.jpg" data-proj-title="Angled Patch Panel Rack" data-proj-label="Structured Cabling" data-proj-desc="Six-panel 48-port Belden angled patch panel array mounted in a two-post rack." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Angled Patch Panel Rack">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-03.jpg" alt="Angled Patch Panel Rack" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Structured Cabling</span>
+                <span class="text-[10px] font-mono text-zinc-600">03 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Angled Patch Panel Rack</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Six-panel 48-port Belden angled patch panel array mounted in a two-post rack.</p>
+            </div>
+          </article>
+          <article data-proj-cat="cabling" data-proj-idx="3" data-proj-src="project-04.jpg" data-proj-title="Triple 48-Port Buildout" data-proj-label="Structured Cabling" data-proj-desc="High-density loaded yellow keystone jacks arranged across angled patch panels." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Triple 48-Port Buildout">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-04.jpg" alt="Triple 48-Port Buildout" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Structured Cabling</span>
+                <span class="text-[10px] font-mono text-zinc-600">04 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Triple 48-Port Buildout</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">High-density loaded yellow keystone jacks arranged across angled patch panels.</p>
+            </div>
+          </article>
+          <article data-proj-cat="cabling" data-proj-idx="4" data-proj-src="project-05.jpg" data-proj-title="Full Rack Rear Cable Dressing" data-proj-label="Structured Cabling" data-proj-desc="Symmetric rear harness management of yellow Cat6 bundles on angled panels." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Full Rack Rear Cable Dressing">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-05.jpg" alt="Full Rack Rear Cable Dressing" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Structured Cabling</span>
+                <span class="text-[10px] font-mono text-zinc-600">05 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Full Rack Rear Cable Dressing</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Symmetric rear harness management of yellow Cat6 bundles on angled panels.</p>
+            </div>
+          </article>
+          <article data-proj-cat="cabling" data-proj-idx="5" data-proj-src="project-06.jpg" data-proj-title="Rear Termination Close-Up" data-proj-label="Structured Cabling" data-proj-desc="Hook-and-loop strapped bundles maintaining clean bend radius into every port." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Rear Termination Close-Up">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-06.jpg" alt="Rear Termination Close-Up" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Structured Cabling</span>
+                <span class="text-[10px] font-mono text-zinc-600">06 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Rear Termination Close-Up</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Hook-and-loop strapped bundles maintaining clean bend radius into every port.</p>
+            </div>
+          </article>
+          <article data-proj-cat="cabling" data-proj-idx="6" data-proj-src="project-07.jpg" data-proj-title="Exterior Wireless PtP Bridge" data-proj-label="Structured Cabling" data-proj-desc="Directional outdoor point-to-point bridge mounted cleanly beneath gable eaves." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Exterior Wireless PtP Bridge">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-07.jpg" alt="Exterior Wireless PtP Bridge" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Structured Cabling</span>
+                <span class="text-[10px] font-mono text-zinc-600">07 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Exterior Wireless PtP Bridge</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Directional outdoor point-to-point bridge mounted cleanly beneath gable eaves.</p>
+            </div>
+          </article>
+          <article data-proj-cat="cabling" data-proj-idx="7" data-proj-src="project-08.jpg" data-proj-title="Outbuilding Wireless Bridge" data-proj-label="Structured Cabling" data-proj-desc="Outdoor wireless bridge installation providing connectivity to a detached building." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Outbuilding Wireless Bridge">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-08.jpg" alt="Outbuilding Wireless Bridge" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Structured Cabling</span>
+                <span class="text-[10px] font-mono text-zinc-600">08 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Outbuilding Wireless Bridge</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Outdoor wireless bridge installation providing connectivity to a detached building.</p>
+            </div>
+          </article>
+          <article data-proj-cat="surveillance" data-proj-idx="8" data-proj-src="project-09.jpg" data-proj-title="Rooftop Parapet PTZ Mount" data-proj-label="Surveillance" data-proj-desc="Side-profile gooseneck mount positioning a commercial PTZ camera above the parapet." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Rooftop Parapet PTZ Mount">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-09.jpg" alt="Rooftop Parapet PTZ Mount" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Surveillance</span>
+                <span class="text-[10px] font-mono text-zinc-600">09 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Rooftop Parapet PTZ Mount</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Side-profile gooseneck mount positioning a commercial PTZ camera above the parapet.</p>
+            </div>
+          </article>
+          <article data-proj-cat="surveillance" data-proj-idx="9" data-proj-src="project-10.jpg" data-proj-title="Rooftop Pendant Dome Camera" data-proj-label="Surveillance" data-proj-desc="Front-facing commercial parapet mount overlooking wide exterior perimeter grounds." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Rooftop Pendant Dome Camera">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-10.jpg" alt="Rooftop Pendant Dome Camera" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Surveillance</span>
+                <span class="text-[10px] font-mono text-zinc-600">10 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Rooftop Pendant Dome Camera</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Front-facing commercial parapet mount overlooking wide exterior perimeter grounds.</p>
+            </div>
+          </article>
+          <article data-proj-cat="surveillance" data-proj-idx="10" data-proj-src="project-11.jpg" data-proj-title="Exterior Fascia Bullet Camera" data-proj-label="Surveillance" data-proj-desc="Weather-resistant bullet camera mounted directly under a metal roof fascia." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Exterior Fascia Bullet Camera">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-11.jpg" alt="Exterior Fascia Bullet Camera" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Surveillance</span>
+                <span class="text-[10px] font-mono text-zinc-600">11 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Exterior Fascia Bullet Camera</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Weather-resistant bullet camera mounted directly under a metal roof fascia.</p>
+            </div>
+          </article>
+          <article data-proj-cat="surveillance" data-proj-idx="11" data-proj-src="project-12.jpg" data-proj-title="Garage Perimeter Bullet Camera" data-proj-label="Surveillance" data-proj-desc="Exterior camera positioned above the garage approach for clear perimeter coverage." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Garage Perimeter Bullet Camera">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-12.jpg" alt="Garage Perimeter Bullet Camera" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Surveillance</span>
+                <span class="text-[10px] font-mono text-zinc-600">12 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Garage Perimeter Bullet Camera</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Exterior camera positioned above the garage approach for clear perimeter coverage.</p>
+            </div>
+          </article>
+          <article data-proj-cat="surveillance" data-proj-idx="12" data-proj-src="project-13.jpg" data-proj-title="Covered Overhang Bullet Camera" data-proj-label="Surveillance" data-proj-desc="Protected under-eave camera mounting aimed along the building entry path." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Covered Overhang Bullet Camera">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-13.jpg" alt="Covered Overhang Bullet Camera" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Surveillance</span>
+                <span class="text-[10px] font-mono text-zinc-600">13 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Covered Overhang Bullet Camera</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Protected under-eave camera mounting aimed along the building entry path.</p>
+            </div>
+          </article>
+          <article data-proj-cat="surveillance" data-proj-idx="13" data-proj-src="project-14.jpg" data-proj-title="Soffit-Mounted Exterior Camera" data-proj-label="Surveillance" data-proj-desc="Low-profile camera mounted under the rear gutter line covering deck access." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Soffit-Mounted Exterior Camera">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-14.jpg" alt="Soffit-Mounted Exterior Camera" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Surveillance</span>
+                <span class="text-[10px] font-mono text-zinc-600">14 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Soffit-Mounted Exterior Camera</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Low-profile camera mounted under the rear gutter line covering deck access.</p>
+            </div>
+          </article>
+          <article data-proj-cat="surveillance" data-proj-idx="14" data-proj-src="project-15.jpg" data-proj-title="Corner Soffit Dome Camera" data-proj-label="Surveillance" data-proj-desc="Compact dome camera installed tight against the exterior eave corner." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Corner Soffit Dome Camera">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-15.jpg" alt="Corner Soffit Dome Camera" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Surveillance</span>
+                <span class="text-[10px] font-mono text-zinc-600">15 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Corner Soffit Dome Camera</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Compact dome camera installed tight against the exterior eave corner.</p>
+            </div>
+          </article>
+          <article data-proj-cat="surveillance" data-proj-idx="15" data-proj-src="project-16.jpg" data-proj-title="Residential Corner Dome (Wide)" data-proj-label="Surveillance" data-proj-desc="Exterior corner placement covering two building elevations from a single mount." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Residential Corner Dome (Wide)">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-16.jpg" alt="Residential Corner Dome (Wide)" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Surveillance</span>
+                <span class="text-[10px] font-mono text-zinc-600">16 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Residential Corner Dome (Wide)</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Exterior corner placement covering two building elevations from a single mount.</p>
+            </div>
+          </article>
+          <article data-proj-cat="surveillance" data-proj-idx="16" data-proj-src="project-17.jpg" data-proj-title="Metal Roof Perimeter Camera" data-proj-label="Surveillance" data-proj-desc="Clean under-fascia camera overlooking the concrete apron and side yard." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Metal Roof Perimeter Camera">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-17.jpg" alt="Metal Roof Perimeter Camera" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Surveillance</span>
+                <span class="text-[10px] font-mono text-zinc-600">17 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Metal Roof Perimeter Camera</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Clean under-fascia camera overlooking the concrete apron and side yard.</p>
+            </div>
+          </article>
+          <article data-proj-cat="surveillance" data-proj-idx="17" data-proj-src="project-18.jpg" data-proj-title="Walkway &amp; Cart Bay Camera" data-proj-label="Surveillance" data-proj-desc="Under-awning bullet camera angled cleanly down the covered walkway and storage bay." class="proj-card group cursor-pointer corner-frame border border-white/15 bg-black overflow-hidden flex flex-col hover:border-white/50 transition-colors" role="button" tabindex="0" aria-label="View Walkway &amp; Cart Bay Camera">
+            <div class="relative aspect-[4/3] bg-[#0a0a0a] overflow-hidden border-b border-white/10">
+              <img src="project-18.jpg" alt="Walkway &amp; Cart Bay Camera" loading="lazy" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-300" />
+              <div class="absolute top-3 right-3 w-8 h-8 bg-black/70 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Surveillance</span>
+                <span class="text-[10px] font-mono text-zinc-600">18 / 18</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Walkway &amp; Cart Bay Camera</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Under-awning bullet camera angled cleanly down the covered walkway and storage bay.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="mt-10 p-5 border border-white/15 bg-black flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white">Need a Similar Installation?</div>
+            <p class="text-xs text-zinc-400 mt-1">Serving Millen, GA (30442) and a 200-mile radius across Georgia. 1-year installation workmanship warranty on every job.</p>
           </div>
-          <div class="border border-white/15 bg-black p-6 flex flex-col">
-            <span class="text-xs font-mono text-zinc-500 mb-4">02</span>
-            <h3 class="text-lg font-semibold text-white mb-2">Clean Routing</h3>
-            <p class="text-sm text-zinc-400 leading-relaxed">Runs are supported properly, routed out of harm's way, and sealed cleanly at every wall or exterior penetration.</p>
-          </div>
-          <div class="border border-white/15 bg-black p-6 flex flex-col">
-            <span class="text-xs font-mono text-zinc-500 mb-4">03</span>
-            <h3 class="text-lg font-semibold text-white mb-2">Dressed &amp; Labeled</h3>
-            <p class="text-sm text-zinc-400 leading-relaxed">Patch panels, racks, and camera ports are combed, terminated cleanly, tested for continuity, and clearly labeled.</p>
-          </div>
-          <div class="border border-white/25 bg-black p-6 flex flex-col">
-            <span class="text-xs font-mono text-white mb-4">04</span>
-            <h3 class="text-lg font-semibold text-white mb-2">1-Year Warranty</h3>
-            <p class="text-sm text-zinc-400 leading-relaxed">Backed by a 1-year installation-only workmanship warranty. Clear terms, zero guesswork, direct owner accountability.</p>
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <a href="tel:7065518015" class="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] border border-white/30 text-white hover:border-white transition-colors">(706) 551-8015</a>
+            <a href="#quote" class="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] bg-white text-black hover:bg-zinc-200 transition-colors">Request Quote</a>
           </div>
         </div>
       </div>
@@ -648,7 +899,7 @@
           <!-- Contact Details -->
           <div class="lg:col-span-5 space-y-8">
             <div>
-              <div class="text-[11px] uppercase tracking-[0.26em] text-zinc-500 mb-3">05 / Get Started</div>
+              <div class="text-[11px] uppercase tracking-[0.26em] text-zinc-500 mb-3">04 / Get Started</div>
               <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">Request a Site Walk</h2>
               <p class="text-sm sm:text-base text-zinc-400 leading-relaxed mt-4">
                 Build your project brief in under a minute and send it directly to our team. We'll follow up to confirm coverage, walk your site, and prepare an accurate proposal.
@@ -666,15 +917,17 @@
                 </div>
               </a>
 
-              <a href="tel:+17065518015" class="flex items-center gap-4 p-4 border border-white/15 bg-carbon hover:border-white/45 transition-colors">
-                <div class="w-10 h-10 border border-white/20 flex items-center justify-center shrink-0">
+              <div class="flex items-start gap-4 p-4 border border-white/15 bg-carbon hover:border-white/45 transition-colors">
+                <div class="w-10 h-10 border border-white/20 flex items-center justify-center shrink-0 mt-0.5">
                   <i data-lucide="phone" class="w-4 h-4 text-white"></i>
                 </div>
-                <div>
+                <div class="space-y-1">
                   <div class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">Call / Direct</div>
-                  <div class="text-sm font-medium text-white tabular-nums">(706) 551-8015</div>
+                  <a href="tel:+17065518015" class="block text-sm font-medium text-white hover:text-zinc-300 transition-colors tabular-nums">(706) 551-8015</a>
+                  <a href="tel:+17068714146" class="block text-sm font-medium text-zinc-200 hover:text-white transition-colors tabular-nums">(706) 871-4146</a>
+                  <a href="tel:+17065510124" class="block text-sm font-medium text-zinc-200 hover:text-white transition-colors tabular-nums">(706) 551-0124</a>
                 </div>
-              </a>
+              </div>
 
               <div class="flex items-center gap-4 p-4 border border-white/15 bg-carbon">
                 <div class="w-10 h-10 border border-white/20 flex items-center justify-center shrink-0">
@@ -797,9 +1050,9 @@
           <div class="text-[10px] uppercase tracking-[0.22em] text-zinc-500 mb-3">Navigation</div>
           <a href="#services" class="block text-zinc-300 hover:text-white transition-colors">Surveillance &amp; Cabling</a>
           <a href="#special-deals" class="block text-white font-medium hover:text-zinc-300 transition-colors">Special Deals</a>
+          <a href="https://supnetllc.store" target="_blank" rel="noopener noreferrer" class="block text-zinc-300 hover:text-white transition-colors">Online Store (supnetllc.store)</a>
           <a href="#capabilities" class="block text-zinc-300 hover:text-white transition-colors">Applications</a>
-          <a href="#coverage" class="block text-zinc-300 hover:text-white transition-colors">200-Mile Coverage Map</a>
-          <a href="#process" class="block text-zinc-300 hover:text-white transition-colors">Standards &amp; Warranty</a>
+          <a href="#projects" class="block text-zinc-300 hover:text-white transition-colors">Project Showcase</a>
           <a href="#quote" class="block text-zinc-300 hover:text-white transition-colors">Request a Quote</a>
         </div>
         <div class="md:col-span-4 space-y-2.5 text-xs">
@@ -807,6 +1060,8 @@
           <a href="mailto:sales@supnetllc.com" class="block text-zinc-300 hover:text-white transition-colors">Quotes: sales@supnetllc.com</a>
           <a href="mailto:whawes@supnetllc.com" class="block text-zinc-300 hover:text-white transition-colors">General: whawes@supnetllc.com</a>
           <a href="tel:+17065518015" class="block text-zinc-300 hover:text-white transition-colors tabular-nums">(706) 551-8015</a>
+          <a href="tel:+17068714146" class="block text-zinc-300 hover:text-white transition-colors tabular-nums">(706) 871-4146</a>
+          <a href="tel:+17065510124" class="block text-zinc-300 hover:text-white transition-colors tabular-nums">(706) 551-0124</a>
           <div class="text-zinc-500 pt-1">Millen, GA 30442 &bull; Georgia LLC</div>
         </div>
       </div>
@@ -831,7 +1086,7 @@
       </div>
 
       <p class="text-xs text-zinc-400 leading-relaxed mb-4">
-        Launch your email client below to send this brief directly to <span class="text-white">sales@supnetllc.com</span>, or copy it to paste into a message or call notes.
+        Launch your email client below to send this brief directly to <span class="text-white">sales@supnetllc.com</span>, copy it, or call us at <a href="tel:+17065518015" class="text-white hover:underline tabular-nums">(706) 551-8015</a>, <a href="tel:+17068714146" class="text-white hover:underline tabular-nums">(706) 871-4146</a>, or <a href="tel:+17065510124" class="text-white hover:underline tabular-nums">(706) 551-0124</a>.
       </p>
 
       <pre id="modalBriefText" class="bg-black border border-white/15 p-4 text-xs text-zinc-200 whitespace-pre-wrap font-mono max-h-60 overflow-y-auto mb-6"></pre>
@@ -856,26 +1111,6 @@
 
   <script>
     (function () {
-      // --- Verified Georgia Geographic Data (origin: ZIP 30442 Millen, GA) ---
-      const HQ = { name: 'Millen (HQ)', zip: '30442', lat: 32.816174, lon: -81.969847, dist: 0.0, hq: true };
-      const GA_CITIES = [
-        HQ,
-        { name: 'Waynesboro', lat: 33.077, lon: -81.991, dist: 18.1 },
-        { name: 'Swainsboro', lat: 32.601, lon: -82.346, dist: 26.4 },
-        { name: 'Statesboro', lat: 32.402, lon: -81.823, dist: 29.9 },
-        { name: 'Augusta', lat: 33.472, lon: -82.085, dist: 45.8 },
-        { name: 'Vidalia', lat: 32.214, lon: -82.413, dist: 49.0 },
-        { name: 'Dublin', lat: 32.54, lon: -82.93, dist: 59.0 },
-        { name: 'Savannah', lat: 32.08, lon: -81.10, dist: 71.8 },
-        { name: 'Milledgeville', lat: 33.079, lon: -83.237, dist: 75.7 },
-        { name: 'Macon', lat: 32.834839, lon: -83.651672, dist: 97.7 },
-        { name: 'Athens', lat: 33.95, lon: -83.37, dist: 112.5 },
-        { name: 'Brunswick', lat: 31.136149, lon: -81.466936, dist: 119.8 },
-        { name: 'Atlanta', lat: 33.7490, lon: -84.3880, dist: 153.8 },
-        { name: 'Valdosta', lat: 30.85, lon: -83.28, dist: 156.1 },
-        { name: 'Columbus', lat: 32.510197, lon: -84.874946, dist: 170.3 },
-      ];
-
       const CAPABILITY_DATA = {
         commercial: {
           title: 'Commercial Offices & Retail',
@@ -963,227 +1198,6 @@
         });
       });
       renderCapabilityTab('commercial');
-
-      // --- Service Area Directory & Selection ---
-      let selectedCity = HQ;
-      const citySearch = document.getElementById('citySearch');
-      const cityListEl = document.getElementById('cityList');
-      const selCityName = document.getElementById('selCityName');
-      const selCityDist = document.getElementById('selCityDist');
-      const selCityStatus = document.getElementById('selCityStatus');
-
-      function selectCity(city) {
-        selectedCity = city;
-        selCityName.textContent = city.hq ? 'Millen, GA (HQ)' : `${city.name}, GA`;
-        selCityDist.textContent = `${city.dist.toFixed(1)} mi`;
-        selCityStatus.textContent = 'Inside 200-Mile Service Area';
-        renderCityList(citySearch.value);
-        updateMapSelection();
-      }
-
-      function renderCityList(query) {
-        const q = (query || '').trim().toLowerCase();
-        const filtered = GA_CITIES.filter((c) => c.name.toLowerCase().includes(q));
-        if (!filtered.length) {
-          cityListEl.innerHTML = `<div class="col-span-full text-xs text-zinc-500 py-6 text-center">No matching hub city—enter your ZIP in the inquiry form below.</div>`;
-          return;
-        }
-        cityListEl.innerHTML = filtered.map((c) => {
-          const active = c.name === selectedCity.name;
-          return `
-            <button type="button" data-city="${c.name}" class="city-btn flex items-center justify-between gap-2 px-3 py-2.5 border text-left transition-colors ${active ? 'bg-white text-black border-white' : 'bg-black text-zinc-300 border-white/15 hover:border-white/50 hover:text-white'}">
-              <span class="text-xs font-medium truncate">${c.hq ? 'Millen (HQ)' : c.name}</span>
-              <span class="text-[10px] tabular-nums ${active ? 'text-black/70' : 'text-zinc-500'} shrink-0">${c.dist.toFixed(0)} mi</span>
-            </button>
-          `;
-        }).join('');
-        cityListEl.querySelectorAll('.city-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const found = GA_CITIES.find((c) => c.name === btn.dataset.city);
-            if (found) selectCity(found);
-          });
-        });
-      }
-
-      citySearch.addEventListener('input', (e) => renderCityList(e.target.value));
-      document.getElementById('useSelectedCityBtn').addEventListener('click', () => {
-        const cityLabel = selectedCity.hq ? 'Millen, GA 30442' : `${selectedCity.name}, GA`;
-        document.getElementById('projectCity').value = cityLabel;
-        document.getElementById('quote').scrollIntoView({ behavior: 'smooth' });
-        showToast(`Set location to ${cityLabel}`);
-      });
-
-      // --- Interactive D3 + TopoJSON Georgia Map ---
-      let updateMapSelection = function () {};
-      async function initMap() {
-        const svgEl = document.getElementById('georgiaMap');
-        const fallbackEl = document.getElementById('mapFallback');
-        const tooltip = document.getElementById('mapTooltip');
-        const tooltipCity = document.getElementById('tooltipCity');
-        const tooltipDist = document.getElementById('tooltipDist');
-        const wrapper = document.getElementById('mapWrapper');
-
-        try {
-          if (typeof d3 === 'undefined' || typeof topojson === 'undefined') {
-            throw new Error('Mapping libraries unavailable');
-          }
-          const resp = await fetch('https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json');
-          if (!resp.ok) throw new Error('Failed to fetch atlas');
-          const us = await resp.json();
-
-          const states = topojson.feature(us, us.objects.states).features;
-          const georgia = states.find((f) => String(f.id) === '13');
-          if (!georgia) throw new Error('Georgia feature not found');
-
-          const width = 620;
-          const height = 500;
-          const svg = d3.select(svgEl).attr('viewBox', `0 0 ${width} ${height}`);
-
-          // Fit projection tightly around Georgia + 200-mile ring
-          const radiusDeg = (200 / 3958.7613) * (180 / Math.PI);
-          const circle200 = d3.geoCircle().center([HQ.lon, HQ.lat]).radius(radiusDeg)();
-          const boundsCollection = {
-            type: 'FeatureCollection',
-            features: [georgia, { type: 'Feature', geometry: circle200 }],
-          };
-          const projection = d3.geoMercator().fitExtent([[28, 24], [width - 28, height - 24]], boundsCollection);
-          const pathGen = d3.geoPath(projection);
-
-          // Surrounding states (subtle silhouette)
-          const neighborIds = new Set(['01', '12', '37', '45', '47']);
-          svg.append('g')
-            .selectAll('path')
-            .data(states.filter((f) => neighborIds.has(String(f.id))))
-            .join('path')
-            .attr('d', pathGen)
-            .attr('fill', '#090909')
-            .attr('stroke', '#1f1f23')
-            .attr('stroke-width', 1);
-
-          // Georgia primary polygon
-          svg.append('path')
-            .datum(georgia)
-            .attr('d', pathGen)
-            .attr('fill', '#171719')
-            .attr('stroke', '#71717a')
-            .attr('stroke-width', 1.4);
-
-          // 100-mile inner ring (subtle visual scale cue)
-          const circle100 = d3.geoCircle().center([HQ.lon, HQ.lat]).radius(radiusDeg / 2)();
-          svg.append('path')
-            .datum(circle100)
-            .attr('d', pathGen)
-            .attr('fill', 'none')
-            .attr('stroke', 'rgba(255,255,255,0.18)')
-            .attr('stroke-width', 1)
-            .attr('stroke-dasharray', '3 5');
-
-          // 200-mile geodesic outer ring
-          svg.append('path')
-            .datum(circle200)
-            .attr('d', pathGen)
-            .attr('fill', 'rgba(255,255,255,0.05)')
-            .attr('stroke', '#ffffff')
-            .attr('stroke-width', 1.5)
-            .attr('stroke-dasharray', '6 5');
-
-          // Connecting lines from HQ to cities
-          const hqPt = projection([HQ.lon, HQ.lat]);
-          svg.append('g')
-            .selectAll('line')
-            .data(GA_CITIES.filter((c) => !c.hq))
-            .join('line')
-            .attr('x1', hqPt[0])
-            .attr('y1', hqPt[1])
-            .attr('x2', (d) => projection([d.lon, d.lat])[0])
-            .attr('y2', (d) => projection([d.lon, d.lat])[1])
-            .attr('stroke', 'rgba(255,255,255,0.09)')
-            .attr('stroke-width', 0.9);
-
-          // HQ pulse ring
-          svg.append('circle')
-            .attr('cx', hqPt[0])
-            .attr('cy', hqPt[1])
-            .attr('r', 8)
-            .attr('fill', 'none')
-            .attr('stroke', '#ffffff')
-            .attr('stroke-width', 1.5)
-            .attr('class', 'hq-pulse');
-
-          // City nodes
-          const nodeGroup = svg.append('g');
-          const nodes = nodeGroup.selectAll('g')
-            .data(GA_CITIES)
-            .join('g')
-            .attr('transform', (d) => {
-              const p = projection([d.lon, d.lat]);
-              return `translate(${p[0]}, ${p[1]})`;
-            })
-            .style('cursor', 'pointer')
-            .on('mouseenter', function (event, d) {
-              tooltipCity.textContent = d.hq ? 'Millen, GA 30442 (HQ)' : `${d.name}, GA`;
-              tooltipDist.textContent = `${d.dist.toFixed(1)} mi from 30442`;
-              const rect = wrapper.getBoundingClientRect();
-              tooltip.style.left = `${Math.min(rect.width - 155, Math.max(8, event.clientX - rect.left + 12))}px`;
-              tooltip.style.top = `${Math.max(8, event.clientY - rect.top - 48)}px`;
-              tooltip.style.opacity = '1';
-            })
-            .on('mousemove', function (event) {
-              const rect = wrapper.getBoundingClientRect();
-              tooltip.style.left = `${Math.min(rect.width - 155, Math.max(8, event.clientX - rect.left + 12))}px`;
-              tooltip.style.top = `${Math.max(8, event.clientY - rect.top - 48)}px`;
-            })
-            .on('mouseleave', function () {
-              tooltip.style.opacity = '0';
-            })
-            .on('click', function (_, d) {
-              selectCity(d);
-            });
-
-          nodes.append('circle')
-            .attr('r', (d) => (d.hq ? 6.5 : 4.2))
-            .attr('fill', (d) => (d.hq ? '#ffffff' : '#000000'))
-            .attr('stroke', '#ffffff')
-            .attr('stroke-width', (d) => (d.hq ? 2 : 1.5))
-            .attr('class', 'city-dot');
-
-          // Selected clean labels (non-overlapping key hubs)
-          const labelOffset = {
-            'Millen (HQ)': { x: 10, y: 4, anchor: 'start', show: true },
-            'Atlanta': { x: -8, y: -8, anchor: 'end', show: true },
-            'Augusta': { x: 8, y: -6, anchor: 'start', show: true },
-            'Savannah': { x: 9, y: 4, anchor: 'start', show: true },
-            'Macon': { x: -8, y: -6, anchor: 'end', show: true },
-            'Columbus': { x: -8, y: 12, anchor: 'end', show: true },
-            'Valdosta': { x: 0, y: 15, anchor: 'middle', show: true },
-            'Brunswick': { x: 9, y: 4, anchor: 'start', show: true },
-            'Athens': { x: 0, y: -9, anchor: 'middle', show: true },
-          };
-
-          nodes.filter((d) => labelOffset[d.name])
-            .append('text')
-            .attr('x', (d) => labelOffset[d.name].x)
-            .attr('y', (d) => labelOffset[d.name].y)
-            .attr('text-anchor', (d) => labelOffset[d.name].anchor)
-            .attr('fill', (d) => (d.hq ? '#ffffff' : '#d4d4d8'))
-            .attr('font-size', (d) => (d.hq ? '11px' : '10px'))
-            .attr('font-weight', (d) => (d.hq ? '700' : '500'))
-            .attr('letter-spacing', '0.04em')
-            .text((d) => (d.hq ? '30442 HQ' : d.name));
-
-          updateMapSelection = function () {
-            nodes.select('.city-dot')
-              .attr('r', (d) => (d.name === selectedCity.name ? 7 : d.hq ? 6 : 4))
-              .attr('fill', (d) => (d.name === selectedCity.name || d.hq ? '#ffffff' : '#000000'));
-          };
-        } catch (err) {
-          svgEl.classList.add('hidden');
-          fallbackEl.classList.remove('hidden');
-        }
-      }
-
-      renderCityList('');
-      initMap();
 
       // --- Quote / Scope Builder ---
       const selectedServices = new Set(['Surveillance Systems']);
@@ -1387,6 +1401,90 @@
       // Reset modal title when submitting standard quote form
       document.getElementById('quoteForm').addEventListener('submit', () => {
         document.getElementById('modalTitle').textContent = 'Your Project Brief Is Prepared';
+      });
+
+
+      // --- Project Showcase Category Filter ---
+      document.querySelectorAll('.proj-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.projFilter;
+          document.querySelectorAll('.proj-filter-btn').forEach((b) => b.classList.remove('chip-active'));
+          btn.classList.add('chip-active');
+          document.querySelectorAll('.proj-card').forEach((card) => {
+            const match = filter === 'all' || card.dataset.projCat === filter;
+            card.classList.toggle('hidden', !match);
+          });
+        });
+      });
+
+      // --- Project Showcase Lightbox Viewer ---
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxTitle = document.getElementById('lightboxTitle');
+      const lightboxLabel = document.getElementById('lightboxLabel');
+      const lightboxDesc = document.getElementById('lightboxDesc');
+      const lightboxCounter = document.getElementById('lightboxCounter');
+      let visibleCards = [];
+      let currentLightboxIdx = 0;
+
+      function getVisibleCards() {
+        return Array.from(document.querySelectorAll('.proj-card')).filter((c) => !c.classList.contains('hidden'));
+      }
+
+      function renderLightbox() {
+        if (!visibleCards.length) return;
+        const card = visibleCards[currentLightboxIdx];
+        const imgEl = card.querySelector('img');
+        lightboxImg.src = imgEl ? imgEl.src : card.dataset.projSrc;
+        lightboxImg.alt = card.dataset.projTitle || '';
+        lightboxTitle.textContent = card.dataset.projTitle || '';
+        lightboxLabel.textContent = card.dataset.projLabel || '';
+        lightboxDesc.textContent = card.dataset.projDesc || '';
+        lightboxCounter.textContent = `${currentLightboxIdx + 1} / ${visibleCards.length}`;
+      }
+
+      function openLightbox(card) {
+        visibleCards = getVisibleCards();
+        currentLightboxIdx = Math.max(0, visibleCards.indexOf(card));
+        renderLightbox();
+        lightboxModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lightboxModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('.proj-card').forEach((card) => {
+        card.addEventListener('click', () => openLightbox(card));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLightbox(card);
+          }
+        });
+      });
+
+      document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+      document.getElementById('lightboxPrev').addEventListener('click', () => {
+        if (!visibleCards.length) return;
+        currentLightboxIdx = (currentLightboxIdx - 1 + visibleCards.length) % visibleCards.length;
+        renderLightbox();
+      });
+      document.getElementById('lightboxNext').addEventListener('click', () => {
+        if (!visibleCards.length) return;
+        currentLightboxIdx = (currentLightboxIdx + 1) % visibleCards.length;
+        renderLightbox();
+      });
+      lightboxModal.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (lightboxModal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') document.getElementById('lightboxPrev').click();
+        if (e.key === 'ArrowRight') document.getElementById('lightboxNext').click();
       });
 
       // Initialize Lucide icons
